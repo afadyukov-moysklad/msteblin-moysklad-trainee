@@ -10,6 +10,7 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
+@SuppressWarnings("unused")
 public class RedisConfig {
     @Bean
     public RedisTemplate<String, CartGoodIdempotency> cartGoodIdempotencyRedisTemplate(

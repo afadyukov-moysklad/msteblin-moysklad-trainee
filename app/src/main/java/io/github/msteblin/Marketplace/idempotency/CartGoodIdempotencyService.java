@@ -26,7 +26,9 @@ public class CartGoodIdempotencyService {
     private static final Duration COMPLETED_TTL = Duration.ofHours(24);
 
     @Autowired
+    @SuppressWarnings("unused")
     private RedisTemplate<String, CartGoodIdempotency> redisTemplate;
+    @SuppressWarnings("unused")
     private ObjectMapper objectMapper;
 
     public CartGoodDTO execute(

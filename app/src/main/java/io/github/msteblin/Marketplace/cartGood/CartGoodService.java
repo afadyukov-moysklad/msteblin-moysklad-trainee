@@ -17,6 +17,7 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@SuppressWarnings("unused")
 public class CartGoodService {
     @Autowired
     @SuppressWarnings("unused")
