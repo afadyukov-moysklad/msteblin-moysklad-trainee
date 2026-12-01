@@ -9,6 +9,14 @@ services:
       - 5432:5432
     volumes:
       - db:/var/lib/postgresql
+  redis:
+    image: redis
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+    configs:
+      - source: redis
+        target: /usr/local/etc/redis/redis.conf      
   app:
     image: moysklad-trainee-app
     restart: on-failure
@@ -19,6 +27,7 @@ services:
       replicas: 2
     depends_on:
       - db
+      - redis
     volumes:
       - logs:/var/log/moysklad-trainee
     build: .
@@ -96,6 +105,7 @@ services:
 
 volumes:
   db:
+  redis:
   logs:
   prometheus:
   grafana:
@@ -104,7 +114,7 @@ volumes:
 
 configs:
   caddy:
-    file: config/Caddyfile
+    file: config/caddy/Caddyfile
   prometheus:
     file: config/prometheus/prometheus.yml
   prometheus-alert-rules:
@@ -119,3 +129,5 @@ configs:
     file: config/grafana/datasources.yml
   grafana-json-dashboard:
     file: config/grafana/dashboard.json
+  redis:
+    file: config/redis/redis.conf
