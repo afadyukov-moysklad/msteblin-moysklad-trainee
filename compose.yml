@@ -30,6 +30,9 @@ services:
       - redis
     volumes:
       - logs:/var/log/moysklad-trainee
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
     build: .
   proxy:
     image: caddy:2

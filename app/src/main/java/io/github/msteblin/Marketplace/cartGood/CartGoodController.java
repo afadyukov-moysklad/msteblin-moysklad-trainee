@@ -2,10 +2,12 @@ package io.github.msteblin.Marketplace.cartGood;
 
 import io.github.msteblin.Marketplace.cartGood.dto.CartGoodCreationDTO;
 import io.github.msteblin.Marketplace.cartGood.dto.CartGoodDTO;
+import io.github.msteblin.Marketplace.idempotency.CartGoodIdempotencyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,13 +18,27 @@ public class CartGoodController {
     @Autowired
     private CartGoodService cartGoodService;
 
+    @Autowired
+    private CartGoodIdempotencyService cartGoodIdempotencyService;
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CartGoodDTO createCartGood(
             @RequestBody CartGoodCreationDTO cartGood,
-            @PathVariable("customerId") UUID customerId
+            @PathVariable("customerId") UUID customerId,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
-        return cartGoodService.createCartGood(cartGood, customerId, cartGood.msGoodId());
+        CartGoodDTO response = null;
+        try {
+            response = cartGoodIdempotencyService.execute(
+                    customerId,
+                    idempotencyKey,
+                    cartGood,
+                    () -> cartGoodService.createCartGood(cartGood, customerId, cartGood.msGoodId())
+            );
+        } catch (NoSuchAlgorithmException _) {} // shouldn't happen
+        assert response != null;
+        return response;
     }
 
     @GetMapping("/{goodId}")
