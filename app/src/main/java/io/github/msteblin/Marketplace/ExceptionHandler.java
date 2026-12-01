@@ -23,14 +23,14 @@ public class ExceptionHandler {
         return new ErrorResponse("not found", exception.getMessage());
     }
 
-    @org.springframework.web.bind.annotation.ExceptionHandler(NotFoundException.class)
+    @org.springframework.web.bind.annotation.ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleBadRequestException(BadRequestException exception) {
         printStackTrace(exception);
         return new ErrorResponse("bad request", exception.getMessage());
     }
 
-    @org.springframework.web.bind.annotation.ExceptionHandler(NotFoundException.class)
+    @org.springframework.web.bind.annotation.ExceptionHandler(IdempotencyException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleIdempotencyException(IdempotencyException exception) {
         printStackTrace(exception);
