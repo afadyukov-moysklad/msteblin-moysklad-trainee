@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Optional;
 
@@ -33,6 +34,8 @@ public class SellerServiceMetricsTest {
 
     SellerService sellerService;
     SimpleMeterRegistry meterRegistry;
+    String token;
+    Account account;
 
     @BeforeEach
     void setup() {
@@ -41,13 +44,12 @@ public class SellerServiceMetricsTest {
         AspectJProxyFactory factory = new AspectJProxyFactory(target);
         factory.addAspect(new CountedAspect(meterRegistry));
         sellerService = factory.getProxy();
+        token = "token";
+        account = mock(Account.class);
     }
 
     @Test
     void incrementSuccessCounter() {
-        final String token = "token";
-        final Account account = mock(Account.class);
-
         when(accountRepository.findById(account.getId())).thenReturn(Optional.of(account));
         when(sellerRepository.save(any(Seller.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -62,9 +64,6 @@ public class SellerServiceMetricsTest {
 
     @Test
     void incrementFailureCounter() {
-        final String token = "token";
-        final Account account = mock(Account.class);
-
         when(accountRepository.findById(account.getId())).thenReturn(Optional.of(account));
         when(sellerRepository.save(any(Seller.class))).thenThrow(new RuntimeException(""));
 
@@ -80,9 +79,6 @@ public class SellerServiceMetricsTest {
 
     @Test
     void incrementNotFoundCounter() {
-        final String token = "token";
-        final Account account = mock(Account.class);
-
         when(accountRepository.findById(account.getId())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sellerService.createSeller(new SellerCreationDTO(account.getId(), token)))

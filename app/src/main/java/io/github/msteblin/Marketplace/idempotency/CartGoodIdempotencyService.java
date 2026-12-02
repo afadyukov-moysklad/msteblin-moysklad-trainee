@@ -39,7 +39,7 @@ public class CartGoodIdempotencyService {
             CartGoodCreationDTO request,
             Supplier<CartGoodDTO> dbOperation
     ) throws NoSuchAlgorithmException {
-        if (idempotencyKey == null) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new BadRequestException("Invalid idempotency key");
         }
         String redisKey = "idempotency:" + OPERATION + ":" + customerId + ":" + idempotencyKey.trim();
@@ -79,7 +79,7 @@ public class CartGoodIdempotencyService {
             throw new IdempotencyException("Idempotency conflict");
         }
         if (existing.status() == CartGoodStatus.PROCESSING) {
-            throw new IdempotencyException("Request with this key is already processing");
+            throw new IdempotencyException("Request with this Idempotency-Key is already being processed");
         }
         return existing.response();
     }

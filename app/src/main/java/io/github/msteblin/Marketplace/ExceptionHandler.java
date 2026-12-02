@@ -1,9 +1,6 @@
 package io.github.msteblin.Marketplace;
 
-import io.github.msteblin.Marketplace.exception.BadRequestException;
-import io.github.msteblin.Marketplace.exception.ErrorResponse;
-import io.github.msteblin.Marketplace.exception.IdempotencyException;
-import io.github.msteblin.Marketplace.exception.NotFoundException;
+import io.github.msteblin.Marketplace.exception.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -20,21 +17,21 @@ public class ExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFoundException(NotFoundException exception) {
         printStackTrace(exception);
-        return new ErrorResponse("not found", exception.getMessage());
+        return new ErrorResponse("Not found", exception.getMessage());
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleBadRequestException(BadRequestException exception) {
         printStackTrace(exception);
-        return new ErrorResponse("bad request", exception.getMessage());
+        return new ErrorResponse("Bad request", exception.getMessage());
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(IdempotencyException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleIdempotencyException(IdempotencyException exception) {
         printStackTrace(exception);
-        return new ErrorResponse("idempotency error", exception.getMessage());
+        return new ErrorResponse("Idempotency error", exception.getMessage());
     }
 
     private void printStackTrace(Exception e) {
