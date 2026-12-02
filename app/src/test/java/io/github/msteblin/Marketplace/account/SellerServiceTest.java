@@ -4,6 +4,7 @@ import io.github.msteblin.Marketplace.seller.Seller;
 import io.github.msteblin.Marketplace.seller.SellerRepository;
 import io.github.msteblin.Marketplace.seller.SellerService;
 import io.github.msteblin.Marketplace.seller.dto.SellerCreationDTO;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -26,11 +27,17 @@ public class SellerServiceTest {
     @InjectMocks
     SellerService sellerService;
 
+    String token;
+    Account account;
+
+    @BeforeEach
+    void setup() {
+        token = "token";
+        account = mock(Account.class);
+    }
+
     @Test
     public void createSeller() {
-        final String token = "token";
-        final Account account = mock(Account.class);
-
         when(accountRepository.findById(account.getId())).thenReturn(Optional.of(account));
         when(sellerRepository.save(any(Seller.class))).thenAnswer(i -> i.getArgument(0));
 

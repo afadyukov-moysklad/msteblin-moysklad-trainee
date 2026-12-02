@@ -4,6 +4,7 @@ import io.github.msteblin.Marketplace.seller.Seller;
 import io.github.msteblin.Marketplace.seller.SellerRepository;
 import io.github.msteblin.Marketplace.seller.SellerService;
 import io.github.msteblin.Marketplace.seller.dto.SellerCreationDTO;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 @SpringBootTest
 @Testcontainers
@@ -22,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class SellerServiceIntegrationTest {
     @Container
     @ServiceConnection
-    // TODO: decide if postgres:18-alpine is more appropriate
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
     @Autowired
     SellerRepository sellerRepository;
@@ -31,9 +32,15 @@ public class SellerServiceIntegrationTest {
     @Autowired
     SellerService sellerService;
 
+    String token;
+
+    @BeforeEach
+    void setup() {
+        token = "token";
+    }
+
     @Test
     public void createSeller() {
-        final String token = "token";
         Account account = new Account();
         account.setLogin("test");
         account.setHash("test");

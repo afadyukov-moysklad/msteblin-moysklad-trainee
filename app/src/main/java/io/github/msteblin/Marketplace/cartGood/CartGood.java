@@ -8,6 +8,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Entity
@@ -50,6 +51,6 @@ public class CartGood {
         this.seller = seller;
         this.quantity = quantity;
         this.id = new CartGoodId(customer.getId(), msGoodId);
-        this.addedAt = OffsetDateTime.now();
+        this.addedAt = OffsetDateTime.now(ZoneOffset.UTC);
     }
 }

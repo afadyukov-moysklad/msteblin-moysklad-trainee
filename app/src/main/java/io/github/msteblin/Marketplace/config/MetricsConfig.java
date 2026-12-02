@@ -1,4 +1,4 @@
-package io.github.msteblin.Marketplace;
+package io.github.msteblin.Marketplace.config;
 
 import io.micrometer.core.aop.CountedAspect;
 import io.micrometer.core.aop.TimedAspect;

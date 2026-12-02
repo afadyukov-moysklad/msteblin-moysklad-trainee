@@ -1,4 +1,4 @@
-package io.github.msteblin.Marketplace;
+package io.github.msteblin.Marketplace.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
