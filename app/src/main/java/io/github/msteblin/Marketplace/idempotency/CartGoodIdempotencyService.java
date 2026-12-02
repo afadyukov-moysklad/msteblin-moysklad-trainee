@@ -4,6 +4,7 @@ import io.github.msteblin.Marketplace.cartGood.dto.CartGoodCreationDTO;
 import io.github.msteblin.Marketplace.cartGood.dto.CartGoodDTO;
 import io.github.msteblin.Marketplace.exception.BadRequestException;
 import io.github.msteblin.Marketplace.exception.IdempotencyException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -19,6 +20,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 public class CartGoodIdempotencyService {
     private static final String OPERATION = "add-good-to-cart";
@@ -29,7 +31,7 @@ public class CartGoodIdempotencyService {
     @SuppressWarnings("unused")
     private RedisTemplate<String, CartGoodIdempotency> redisTemplate;
     @SuppressWarnings("unused")
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
 
     public CartGoodDTO execute(
             UUID customerId,
@@ -44,7 +46,7 @@ public class CartGoodIdempotencyService {
         String hash = hashRequest(customerId, request);
         log.debug("Hash: {}", hash);
         CartGoodIdempotency processing = new CartGoodIdempotency(hash, CartGoodStatus.PROCESSING, null);
-        Boolean processingResult = redisTemplate.opsForValue().setIfAbsent(idempotencyKey, processing, PROCESSING_TTL);
+        Boolean processingResult = redisTemplate.opsForValue().setIfAbsent(redisKey, processing, PROCESSING_TTL);
         if (!processingResult) {
             return handleExisting(redisKey, hash);
         }
@@ -57,7 +59,7 @@ public class CartGoodIdempotencyService {
             throw e;
         }
         CartGoodIdempotency completed = new CartGoodIdempotency(hash, CartGoodStatus.COMPLETED, response);
-        redisTemplate.opsForValue().set(idempotencyKey, completed, COMPLETED_TTL);
+        redisTemplate.opsForValue().set(redisKey, completed, COMPLETED_TTL);
         return response;
     }
 
