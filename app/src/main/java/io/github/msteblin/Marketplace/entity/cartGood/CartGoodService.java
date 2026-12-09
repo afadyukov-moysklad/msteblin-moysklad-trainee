@@ -2,9 +2,7 @@ package io.github.msteblin.Marketplace.entity.cartGood;
 
 import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodCreationDTO;
 import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodDTO;
-import io.github.msteblin.Marketplace.entity.customer.Customer;
 import io.github.msteblin.Marketplace.entity.customer.CustomerRepository;
-import io.github.msteblin.Marketplace.entity.seller.Seller;
 import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
 import io.github.msteblin.Marketplace.exception.NotFoundException;
 import io.github.msteblin.Marketplace.sharding.ShardContext;
@@ -14,7 +12,6 @@ import io.micrometer.core.annotation.Timed;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 

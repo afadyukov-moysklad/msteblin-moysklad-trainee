@@ -2,9 +2,9 @@ package io.github.msteblin.Marketplace.entity.seller;
 
 import io.github.msteblin.Marketplace.entity.account.Account;
 import io.github.msteblin.Marketplace.entity.account.AccountRepository;
-import io.github.msteblin.Marketplace.exception.NotFoundException;
 import io.github.msteblin.Marketplace.entity.seller.dto.SellerCreationDTO;
 import io.github.msteblin.Marketplace.entity.seller.dto.SellerDTO;
+import io.github.msteblin.Marketplace.exception.NotFoundException;
 import io.github.msteblin.MoySkladAPI.APIClient;
 import io.github.msteblin.MoySkladAPI.types.Product;
 import io.micrometer.core.annotation.Counted;
