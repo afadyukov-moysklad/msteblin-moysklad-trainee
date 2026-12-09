@@ -23,10 +23,7 @@ import static org.mockito.Mockito.mock;
 @SpringBootTest
 @Testcontainers
 @SuppressWarnings("unused")
-public class SellerServiceIntegrationTest {
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
+public class SellerServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     SellerRepository sellerRepository;
     @Autowired
