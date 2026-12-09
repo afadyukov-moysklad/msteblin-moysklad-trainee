@@ -35,6 +35,7 @@ public class SellerServiceIntegrationTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setup() {
+        accountRepository.deleteAll();
         token = "token";
     }
 
