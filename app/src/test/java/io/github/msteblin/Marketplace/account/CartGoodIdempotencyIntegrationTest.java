@@ -1,17 +1,18 @@
 package io.github.msteblin.Marketplace.account;
 
 import io.github.msteblin.Marketplace.App;
-import io.github.msteblin.Marketplace.cartGood.CartGoodRepository;
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodCreationDTO;
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodDTO;
-import io.github.msteblin.Marketplace.customer.Customer;
-import io.github.msteblin.Marketplace.customer.CustomerRepository;
+import io.github.msteblin.Marketplace.entity.account.Account;
+import io.github.msteblin.Marketplace.entity.account.AccountRepository;
+import io.github.msteblin.Marketplace.entity.cartGood.CartGoodRepository;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodCreationDTO;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodDTO;
+import io.github.msteblin.Marketplace.entity.customer.Customer;
+import io.github.msteblin.Marketplace.entity.customer.CustomerRepository;
 import io.github.msteblin.Marketplace.idempotency.CartGoodIdempotencyService;
-import io.github.msteblin.Marketplace.seller.Seller;
-import io.github.msteblin.Marketplace.seller.SellerRepository;
+import io.github.msteblin.Marketplace.entity.seller.Seller;
+import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;

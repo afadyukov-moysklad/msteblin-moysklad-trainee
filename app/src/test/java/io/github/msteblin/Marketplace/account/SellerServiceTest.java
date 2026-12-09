@@ -1,9 +1,11 @@
 package io.github.msteblin.Marketplace.account;
 
-import io.github.msteblin.Marketplace.seller.Seller;
-import io.github.msteblin.Marketplace.seller.SellerRepository;
-import io.github.msteblin.Marketplace.seller.SellerService;
-import io.github.msteblin.Marketplace.seller.dto.SellerCreationDTO;
+import io.github.msteblin.Marketplace.entity.account.Account;
+import io.github.msteblin.Marketplace.entity.account.AccountRepository;
+import io.github.msteblin.Marketplace.entity.seller.Seller;
+import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
+import io.github.msteblin.Marketplace.entity.seller.SellerService;
+import io.github.msteblin.Marketplace.entity.seller.dto.SellerCreationDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

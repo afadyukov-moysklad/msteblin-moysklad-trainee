@@ -1,7 +1,7 @@
 package io.github.msteblin.Marketplace.idempotency;
 
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodCreationDTO;
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodDTO;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodCreationDTO;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodDTO;
 import io.github.msteblin.Marketplace.exception.BadRequestException;
 import io.github.msteblin.Marketplace.exception.IdempotencyException;
 import lombok.RequiredArgsConstructor;

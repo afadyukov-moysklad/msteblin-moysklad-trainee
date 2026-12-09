@@ -11,10 +11,19 @@ $ docker compose build
 > [!IMPORTANT]
 > Перед запуском необходимо создать файл `.env` в корне проекта:
 > ```dotenv
-> POSTGRES_DB=database        # название бд
-> POSTGRES_USER=username      # имя пользователя
-> POSTGRES_PASSWORD=password  # пароль
-> SPRING_PROFILES_ACTIVE=prod # профиль Spring (dev или prod, по умолчанию prod)
+> MASTER_POSTGRES_DB=moysklad-app
+> MASTER_POSTGRES_USER=postgres
+> MASTER_POSTGRES_PASSWORD=qwerty123
+> 
+> SHARD0_POSTGRES_DB=moysklad-shard0
+> SHARD0_POSTGRES_USER=postgres
+> SHARD0_POSTGRES_PASSWORD=qwerty123
+> 
+> SHARD1_POSTGRES_DB=moysklad-shard1
+> SHARD1_POSTGRES_USER=postgres
+> SHARD1_POSTGRES_PASSWORD=qwerty123
+> 
+> SPRING_PROFILES_ACTIVE=prod
 > ```
 
 ```shell
