@@ -1,9 +1,11 @@
 package io.github.msteblin.Marketplace.account;
 
-import io.github.msteblin.Marketplace.seller.Seller;
-import io.github.msteblin.Marketplace.seller.SellerRepository;
-import io.github.msteblin.Marketplace.seller.SellerService;
-import io.github.msteblin.Marketplace.seller.dto.SellerCreationDTO;
+import io.github.msteblin.Marketplace.entity.account.Account;
+import io.github.msteblin.Marketplace.entity.account.AccountRepository;
+import io.github.msteblin.Marketplace.entity.seller.Seller;
+import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
+import io.github.msteblin.Marketplace.entity.seller.SellerService;
+import io.github.msteblin.Marketplace.entity.seller.dto.SellerCreationDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,10 +23,7 @@ import static org.mockito.Mockito.mock;
 @SpringBootTest
 @Testcontainers
 @SuppressWarnings("unused")
-public class SellerServiceIntegrationTest {
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
+public class SellerServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     SellerRepository sellerRepository;
     @Autowired
@@ -36,6 +35,7 @@ public class SellerServiceIntegrationTest {
 
     @BeforeEach
     void setup() {
+        accountRepository.deleteAll();
         token = "token";
     }
 

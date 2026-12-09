@@ -1,10 +1,12 @@
 package io.github.msteblin.Marketplace.account;
 
+import io.github.msteblin.Marketplace.entity.account.Account;
+import io.github.msteblin.Marketplace.entity.account.AccountRepository;
 import io.github.msteblin.Marketplace.exception.NotFoundException;
-import io.github.msteblin.Marketplace.seller.Seller;
-import io.github.msteblin.Marketplace.seller.SellerRepository;
-import io.github.msteblin.Marketplace.seller.SellerService;
-import io.github.msteblin.Marketplace.seller.dto.SellerCreationDTO;
+import io.github.msteblin.Marketplace.entity.seller.Seller;
+import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
+import io.github.msteblin.Marketplace.entity.seller.SellerService;
+import io.github.msteblin.Marketplace.entity.seller.dto.SellerCreationDTO;
 import io.micrometer.core.aop.CountedAspect;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.search.Search;
@@ -15,7 +17,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Optional;
 

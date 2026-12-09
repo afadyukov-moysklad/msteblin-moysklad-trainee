@@ -1,17 +1,21 @@
 package io.github.msteblin.Marketplace.account;
 
 import io.github.msteblin.Marketplace.App;
-import io.github.msteblin.Marketplace.cartGood.CartGoodRepository;
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodCreationDTO;
-import io.github.msteblin.Marketplace.cartGood.dto.CartGoodDTO;
-import io.github.msteblin.Marketplace.customer.Customer;
-import io.github.msteblin.Marketplace.customer.CustomerRepository;
+import io.github.msteblin.Marketplace.entity.account.Account;
+import io.github.msteblin.Marketplace.entity.account.AccountRepository;
+import io.github.msteblin.Marketplace.entity.cartGood.CartGood;
+import io.github.msteblin.Marketplace.entity.cartGood.CartGoodRepository;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodCreationDTO;
+import io.github.msteblin.Marketplace.entity.cartGood.dto.CartGoodDTO;
+import io.github.msteblin.Marketplace.entity.customer.Customer;
+import io.github.msteblin.Marketplace.entity.customer.CustomerRepository;
 import io.github.msteblin.Marketplace.idempotency.CartGoodIdempotencyService;
-import io.github.msteblin.Marketplace.seller.Seller;
-import io.github.msteblin.Marketplace.seller.SellerRepository;
+import io.github.msteblin.Marketplace.entity.seller.Seller;
+import io.github.msteblin.Marketplace.entity.seller.SellerRepository;
+import io.github.msteblin.Marketplace.sharding.ShardContext;
+import io.github.msteblin.Marketplace.sharding.ShardResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,17 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
-public class CartGoodIdempotencyIntegrationTest {
-    static final int REDIS_PORT = 6379;
-
-    @Container
-    @ServiceConnection
-    static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine")
-            .withExposedPorts(REDIS_PORT);
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
-
+public class CartGoodIdempotencyIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     MockMvc mockMvc;
     @Autowired
@@ -61,6 +55,8 @@ public class CartGoodIdempotencyIntegrationTest {
     SellerRepository sellerRepository;
     @Autowired
     AccountRepository accountRepository;
+    @Autowired
+    ShardResolver shardResolver;
 
     UUID customerId;
     UUID sellerId;
@@ -87,7 +83,7 @@ public class CartGoodIdempotencyIntegrationTest {
                         .content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.quantity").value(2));
-        assertThat(cartGoodRepository.findAllByCustomerId(customerId)).size().isEqualTo(1);
+        assertThat(findCartGoodsOnResolvedShard(customerId)).size().isEqualTo(1);
     }
 
     @Test
@@ -106,7 +102,7 @@ public class CartGoodIdempotencyIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         assertThat(secondResponse).isEqualTo(firstResponse);
-        assertThat(cartGoodRepository.findAllByCustomerId(customerId)).size().isEqualTo(1);
+        assertThat(findCartGoodsOnResolvedShard(customerId)).size().isEqualTo(1);
     }
 
     @Test
@@ -121,7 +117,7 @@ public class CartGoodIdempotencyIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload(goodId, sellerId, 5)))
                 .andExpect(status().isConflict());
-        assertThat(cartGoodRepository.findAllByCustomerId(customerId)).size().isEqualTo(1);
+        assertThat(findCartGoodsOnResolvedShard(customerId)).size().isEqualTo(1);
     }
 
     @Test
@@ -163,7 +159,7 @@ public class CartGoodIdempotencyIntegrationTest {
         pool.shutdown();
         assertThat(statuses).contains(201);
         assertThat(statuses).allMatch(s -> s == 201 || s == 409 || s == 429);
-        assertThat(cartGoodRepository.findAllByCustomerId(customerId)).size().isEqualTo(1);
+        assertThat(findCartGoodsOnResolvedShard(customerId)).size().isEqualTo(1);
     }
 
     @Test
@@ -179,11 +175,17 @@ public class CartGoodIdempotencyIntegrationTest {
                 .run(
                         "--server.port=0",
                         "--spring.flyway.enabled=false",
-                        "--spring.data.redis.host=" + redis.getHost(),
-                        "--spring.data.redis.port=" + redis.getMappedPort(REDIS_PORT),
-                        "--spring.datasource.url=" + postgres.getJdbcUrl(),
-                        "--spring.datasource.username=" + postgres.getUsername(),
-                        "--spring.datasource.password=" + postgres.getPassword()
+                        "--spring.data.redis.host=" + REDIS.getHost(),
+                        "--spring.data.redis.port=" + REDIS.getMappedPort(REDIS_PORT),
+                        "--spring.datasource.url=" + MASTER_DB.getJdbcUrl(),
+                        "--spring.datasource.username=" + MASTER_DB.getUsername(),
+                        "--spring.datasource.password=" + MASTER_DB.getPassword(),
+                        "--spring.datasource.shard-0.url=" + SHARD0_DB.getJdbcUrl(),
+                        "--spring.datasource.shard-0.username=" + SHARD0_DB.getUsername(),
+                        "--spring.datasource.shard-0.password=" + SHARD0_DB.getPassword(),
+                        "--spring.datasource.shard-1.url=" + SHARD1_DB.getJdbcUrl(),
+                        "--spring.datasource.shard-1.username=" + SHARD1_DB.getUsername(),
+                        "--spring.datasource.shard-1.password=" + SHARD1_DB.getPassword()
                 )) {
             CartGoodIdempotencyService newService = secondContext.getBean(CartGoodIdempotencyService.class);
             CartGoodCreationDTO request = new CartGoodCreationDTO(sellerId, goodId, 3);
@@ -196,10 +198,19 @@ public class CartGoodIdempotencyIntegrationTest {
             assertThat(cached.quantity()).isEqualTo(3);
             assertThat(cached.msGoodId()).isEqualTo(goodId);
         }
-        assertThat(cartGoodRepository.findAllByCustomerId(customerId)).size().isEqualTo(1);
+        assertThat(findCartGoodsOnResolvedShard(customerId)).size().isEqualTo(1);
     }
 
     private String payload(UUID msGoodId, UUID sellerId, int quantity) {
         return objectMapper.writeValueAsString(new CartGoodCreationDTO(sellerId, msGoodId, quantity));
+    }
+
+    private List<CartGood> findCartGoodsOnResolvedShard(UUID customerId) {
+        ShardContext.setShard(shardResolver.resolve(customerId));
+        try {
+            return cartGoodRepository.findAllByCustomerId(customerId);
+        } finally {
+            ShardContext.clear();
+        }
     }
 }
